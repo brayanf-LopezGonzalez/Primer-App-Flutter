@@ -1,13 +1,16 @@
 import 'package:flutter/widgets.dart';
 
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+
 class Input extends StatefulWidget {
   final String label;
   final String placeholder;
-  final Color bgColor;
-  final Color color;
   final TextEditingController controller;
   final bool isPassword;
   final TextInputType keyboardType;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   const Input({
     super.key,
@@ -15,9 +18,9 @@ class Input extends StatefulWidget {
     required this.controller,
     this.placeholder = '',
     this.isPassword = false,
-    this.color = const Color(0xFF000000),
-    this.bgColor = const Color(0xFFFFFFFF),
     this.keyboardType = TextInputType.text,
+    this.errorText,
+    this.onChanged,
   });
 
   @override
@@ -33,6 +36,7 @@ class _InputState extends State<Input> {
     super.initState();
     _obscure = widget.isPassword;
     _focusNode.addListener(() => setState(() {}));
+    widget.controller.addListener(() => setState(() {}));
   }
 
   @override
@@ -50,26 +54,26 @@ class _InputState extends State<Input> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             widget.label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: widget.color,
+            style: AppTextStyles.bodyMd.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: widget.bgColor,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isFocused
-                  ? const Color(0xFF3333FF)
-                  : const Color(0xFFE0E0E0),
-              width: isFocused ? 1.5 : 1,
+              color: widget.errorText != null
+                  ? const Color(0xFFBA1A1A) // color "error" de tu DESIGN.md
+                  : (isFocused ? AppColors.primary : AppColors.border),
+              width: isFocused || widget.errorText != null ? 1.5 : 1,
             ),
           ),
           child: Stack(
@@ -78,9 +82,8 @@ class _InputState extends State<Input> {
               if (isEmpty)
                 Text(
                   widget.placeholder,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFFAAAAAA),
+                  style: AppTextStyles.bodyLg.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
               Row(
@@ -91,21 +94,20 @@ class _InputState extends State<Input> {
                       focusNode: _focusNode,
                       obscureText: widget.isPassword && _obscure,
                       keyboardType: widget.keyboardType,
-                      style: TextStyle(fontSize: 16, color: widget.color),
-                      cursorColor: const Color(0xFF3333FF),
-                      backgroundCursorColor: const Color(0xFFAAAAAA),
-                      onChanged: (_) => setState(() {}),
+                      style: AppTextStyles.bodyLg.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                      cursorColor: AppColors.primary,
+                      backgroundCursorColor: AppColors.border,
+                      onChanged: widget.onChanged,
                     ),
                   ),
                   if (widget.isPassword)
                     GestureDetector(
                       onTap: () => setState(() => _obscure = !_obscure),
                       child: Text(
-                        _obscure ? 'Mostrar' : 'Ocultar',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF3333FF),
-                        ),
+                        _obscure ? '👁' : '🙈',
+                        style: const TextStyle(fontSize: 18),
                       ),
                     ),
                 ],
